@@ -1,11 +1,11 @@
 import json, os, urllib.request, urllib.error
 
 HOST = os.getenv("OLLAMA_HOST_URL", "http://localhost:11434")
-MODEL = os.getenv("OLLAMA_MODEL", "qwen3:8b")
+MODEL = os.getenv("OLLAMA_MODEL", "qwen3:4b")
 
 def chat(messages, tools):
     body = {"model": MODEL, "messages": messages, "tools": tools,
-            "stream": False, "options": {"temperature": 0, "num_ctx": 8192}}
+            "stream": False, "think": os.getenv("OLLAMA_THINK") == "1", "options": {"temperature": 0, "num_ctx": 8192}}
     req = urllib.request.Request(f"{HOST}/api/chat", json.dumps(body).encode(),
                                  {"Content-Type": "application/json"})
     try:

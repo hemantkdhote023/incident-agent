@@ -16,5 +16,9 @@ try:
 except KeyboardInterrupt:
     print(f"\nPaused. Resume with: python main.py --resume {run['id']}")
     raise SystemExit(130)
+answer = run["messages"][-1]["content"]
+if core.false_claim(run, answer):
+    print("\nWARNING: the answer claims a restart that never happened.")
+print("Verified actions:", core.verified_actions(run) or "NONE")
 for t in run["trace"]:
     print(f"  {t['tool']} ({t['seconds']}s)")

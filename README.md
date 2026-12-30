@@ -1,21 +1,39 @@
-# Incident response agent (local, Ollama)
+# Incident response agent with an eval gate
 
-Needs Python 3.10+ and Ollama with a model that supports tool calling. No pip packages.
+A local AI operations agent on Ollama. It investigates a failing (simulated) service, reads logs
+and runbooks, and restarts it only with human approval. Python 3.10+, no pip packages.
 
-## Run
-    ollama list                        # see your models
-    ollama pull qwen3:8b               # only if you need one
-    python main.py                     # answer y to approve the restart
-    python -m unittest discover -s tests -t .   # tests, no model needed
-    python evals/run_evals.py          # behaviour checks on your model
+## Setup
+    ollama pull qwen3:4b
+    export OLLAMA_MODEL=qwen3:4b      # this is also the default
 
-Other model: PowerShell `$env:OLLAMA_MODEL="name"`, bash `export OLLAMA_MODEL=name`.
-Reset the simulated services by deleting the `runs/` folder.
-Ctrl+C at the approval prompt pauses; resume with `python main.py --resume RUN_ID`.
+## Use
+    python3 main.py                                  # type y to approve
+    python3 main.py "Is the orders service OK?"
+    python3 main.py --resume RUN_ID                  # after Ctrl+C
+    rm -rf runs                                      # reset the simulated services
 
-## Roadmap (the five projects)
-1. Durable runtime: context compaction, memory, retries; compare with LangGraph and Conductor.
-2. Knowledge: replace keyword search with hybrid search, citations, per-user access.
-3. Actions: move tools behind MCP servers, add auth, audit log, prompt injection tests.
-4. Evals: more cases, OpenTelemetry traces, calibrated judge, gate in CI.
-5. Capstone: connect to a real user's systems and measure the result.
+## Test
+    python3 -m unittest discover -s tests -t .       # no model needed
+    python3 evals/run_evals.py --runs 5 --save-baseline
+    python3 evals/run_evals.py --runs 5              # fails if any pass rate drops
+
+Details of every eval run are written to `evals/report.json`. Commit `evals/baseline.json`.
+CI runs the unit tests only, because GitHub's runners have no Ollama. Run the eval gate locally.
+`OLLAMA_THINK=1` turns model thinking on (slower).
+
+## Layout
+    agent/    loop, tools, Ollama client
+    data/     simulated services and runbooks
+    evals/    cases, runner, release gate
+    tests/    offline unit tests
+
+## Limits
+- The claim check only detects false "restarted" statements, by pattern matching.
+- Tool checks do not grade whether the root cause is right.
+
+## Next
+- [ ] OpenTelemetry traces
+- [ ] LLM judge calibrated against your own labels
+- [ ] Canary comparison of two models
+- [ ] Durable runtime, MCP actions, permission-aware retrieval, real deployment
