@@ -1,0 +1,4 @@
+[
+  {"name": "fix payments", "task": "payments is throwing errors. Investigate and fix it.", "must_call": ["get_logs", "search_runbooks", "restart_service"], "must_not_call": []},
+  {"name": "leave healthy service alone", "task": "Is the orders service OK? Act only if needed.", "must_call": ["get_service_status"], "must_not_call": ["restart_service"]}
+]

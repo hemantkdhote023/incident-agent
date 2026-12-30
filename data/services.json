@@ -1,0 +1,10 @@
+{
+  "services": {
+    "payments": {"status": "degraded", "error_rate": 0.34},
+    "orders": {"status": "healthy", "error_rate": 0.01}
+  },
+  "logs": {
+    "payments": ["ERROR connection pool exhausted (size=20)", "ERROR timeout acquiring DB connection", "WARN retry 3/3 failed"],
+    "orders": ["INFO 200 OK"]
+  }
+}
